@@ -83,35 +83,85 @@ const capabilities = [
   { icon: BarChart3, label: "Event Analytics" },
 ];
 
-const problemsSolved = [
-  {
-    title: "Scattered registration forms",
-    description:
-      "Replace disconnected spreadsheets and ad-hoc forms with one structured, shareable registration flow.",
-    image:
-      "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQAsJZ9dzHVjSQ0W3oEBvaaqTJ9nBjjaYaClRgHy2k9nWvt2CgXdG1mRohz4tm5aEU_aouRKq023c4HMOg",
-    alt: "Students collaborating at a campus event registration desk",
-    accent: "bg-[#7C3AED]",
-  },
-  {
-    title: "Manual attendance & check-ins",
-    description:
-      "Eliminate paper sign-in sheets with instant QR-based verification at the venue entrance.",
-    image:
-      "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcTvRyaLKT3AYFR44qSx6zOD_WJx1ZCrOvA7OXf62CQeXzmXi3q-zdphhxmSqD3NZyalm2G1B3gsVgvkGqw",
-    alt: "College auditorium filled with event attendees",
-    accent: "bg-[#FACC15]",
-  },
-  {
-    title: "Disconnected organizing teams",
-    description:
-      "Give admins and assigned organizers a shared command center for rounds, scoring, and certificates.",
-    image:
-      "https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcTmH6POV1bMKmftmRh5xrXUrDu1qbIwZ8o6UMUYpq4U-_e8ve1TWE8i3Yck93SY724fav6JWBTaDw_CucY",
-    alt: "Organizing team discussing event logistics",
-    accent: "bg-[#38BDF8]",
-  },
+const heroWorkflow = ["Event created", "Team registered", "Pass generated"];
+const heroQrRows = [
+  "101001011",
+  "011011011",
+  "011010010",
+  "110110110",
+  "110110100",
+  "101101101",
+  "101101101",
+  "001011011",
+  "011011011",
 ];
+
+const whyEventrixCards = [
+  {
+    title: "Unified registration",
+    description: "One platform. No scattered forms or spreadsheets.",
+    illustration: "registration",
+  },
+  {
+    title: "Smart QR attendance",
+    description: "Digital passes instead of manual attendance sheets.",
+    illustration: "attendance",
+  },
+  {
+    title: "Connected teams",
+    description: "Everyone working together in one shared workspace.",
+    illustration: "teams",
+  },
+] as const;
+
+function WhyEventrixIllustration({
+  type,
+}: {
+  type: (typeof whyEventrixCards)[number]["illustration"];
+}) {
+  if (type === "registration") {
+    return (
+      <div className="why-visual why-registration" aria-hidden="true">
+        <div className="why-forms">
+          <div className="why-form" />
+          <div className="why-form" />
+          <div className="why-form"><span /><span /><span /><span /></div>
+        </div>
+        <div className="why-form-path" />
+        <div className="why-confirmation">
+          <strong><CheckCircle2 /> Registration confirmed</strong>
+          <span>One unified workflow</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "attendance") {
+    return (
+      <div className="why-visual why-attendance" aria-hidden="true">
+        <div className="why-pass">
+          <strong>EVENT PASS</strong>
+          <QrCode className="why-qr" strokeWidth={1.7} />
+          <div className="why-scan-line" />
+        </div>
+        <div className="why-check-in"><CheckCircle2 /> Check-in successful</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="why-visual why-teams" aria-hidden="true">
+      <div className="why-admin"><strong>Admin</strong><span>Control center</span></div>
+      <div className="why-team-paths"><span /></div>
+      <div className="why-team-roles">
+        <div><i />Organizer</div>
+        <div><i />Volunteer</div>
+        <div><i />Participant</div>
+      </div>
+      <div className="why-workspace">Connected workspace</div>
+    </div>
+  );
+}
 
 const lifecycleSteps = [
   {
@@ -590,7 +640,7 @@ function Index() {
         </svg>
 
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <div className="hero-copy lg:col-span-6">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-[#FACC15]">
               <span>Institutional Event Platform</span>
             </div>
@@ -624,26 +674,32 @@ function Index() {
           {/* Asymmetric Collage with Arch-Shaped Containers */}
           <div className="relative lg:col-span-6">
             <div className="grid grid-cols-12 items-end gap-4">
-              <div
-                data-cursor-label="Explore"
-                className="col-span-6 overflow-hidden rounded-t-full rounded-b-3xl border-4 border-[#FACC15] bg-zinc-900"
-              >
-                <img
-                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvEB8FKSDvHzIDiukeJpc3jc_hVCJkHaDS6tWd76fAhg&s=10"
-                  alt="Students participating in a campus tech event"
-                  className="h-72 w-full object-cover transition-transform duration-500 hover:scale-105 sm:h-88"
-                />
+              <div className="hero-arch hero-workflow col-span-6" aria-hidden="true">
+                <div className="hero-workflow-stack">
+                  {heroWorkflow.map((label) => (
+                    <div key={label} className="hero-workflow-card">
+                      <div className="hero-workflow-label">
+                        <CheckCircle2 />
+                        {label}
+                      </div>
+                      <div className="hero-workflow-lines"><span /><span /></div>
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="col-span-6 flex flex-col gap-4">
-                <div
-                  data-cursor-label="View"
-                  className="overflow-hidden rounded-t-full rounded-b-3xl border-4 border-[#38BDF8] bg-zinc-900"
-                >
-                  <img
-                    src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=700&q=80"
-                    alt="Event organizers coordinating a workshop"
-                    className="h-44 w-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
+                <div className="hero-arch hero-attendance" aria-hidden="true">
+                  <div className="hero-qr-pass">
+                    <div className="hero-qr-symbol">
+                      <div className="hero-qr-grid">
+                        {heroQrRows.join("").split("").map((cell, index) => (
+                          <span key={index} data-filled={cell === "1" ? "" : undefined} />
+                        ))}
+                      </div>
+                      <div className="hero-qr-scan" />
+                    </div>
+                    <div className="hero-verified"><CheckCircle2 /> Verified</div>
+                  </div>
                 </div>
                 <div className="rounded-3xl bg-[#FBF7EE] p-5 text-[#14141B]">
                   <p className="text-xs font-bold uppercase tracking-wider text-[#7C3AED]">
@@ -696,47 +752,28 @@ function Index() {
       </section>
 
       {/* 4. ABOUT EVENTRIX */}
-      <section id="about" className="bg-[#FAF8F4] px-6 py-24 text-[#14141B]">
+      <section id="about" className="bg-[#F7F5F0] px-5 py-20 text-[#14141B] sm:px-6 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="reveal grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#7C3AED]">
-                Why EVENTRIX
-              </p>
-              <h2 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-                Built to replace campus event chaos with clarity.
-              </h2>
-            </div>
-            <p className="text-base leading-relaxed text-zinc-600 lg:col-span-5">
-              College events often suffer from scattered registration forms, manual attendance,
-              disconnected organizing teams, difficult participant management, and delayed results
-              and certificates. EVENTRIX unifies every stage.
+          <div className="reveal">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-zinc-600">
+              Why Eventrix
             </p>
+            <h2 className="why-heading mt-4 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Less chaos. More impact.
+            </h2>
           </div>
 
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
-            {problemsSolved.map((item) => (
-              <article
-                key={item.title}
-                data-cursor-label="View"
-                className="reveal group overflow-hidden rounded-3xl border border-[#14141B]/10 bg-white transition-transform duration-300 hover:-translate-y-1"
-              >
-                <div className="relative h-60 overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span
-                    className={`absolute left-4 top-4 h-3 w-10 rounded-full ${item.accent}`}
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="p-7">
-                  <h3 className="text-xl font-bold tracking-tight">{item.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">{item.description}</p>
-                </div>
-              </article>
+          <div className="mt-8 grid gap-5 md:grid-cols-3 lg:mt-10">
+            {whyEventrixCards.map((item) => (
+              <div key={item.title} className="why-card-reveal reveal flex">
+                <article className="why-card w-full overflow-hidden rounded-[1.75rem] border border-[#14141B]/10 bg-white">
+                  <WhyEventrixIllustration type={item.illustration} />
+                  <div className="why-copy p-6 lg:p-7">
+                    <h3 className="text-xl font-bold tracking-tight lg:text-2xl">{item.title}</h3>
+                    <p className="mt-2 text-base leading-relaxed text-zinc-600">{item.description}</p>
+                  </div>
+                </article>
+              </div>
             ))}
           </div>
         </div>

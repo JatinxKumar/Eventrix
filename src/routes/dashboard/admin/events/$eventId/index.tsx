@@ -182,14 +182,36 @@ function AdminEventDetailsPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Events
         </Link>
-        <Link
-          to="/dashboard/admin/events/$eventId/edit"
-          params={{ eventId: event.id }}
-          className="inline-flex items-center gap-2 rounded-full bg-[#0D0D12] px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
-        >
-          <Pencil className="h-4 w-4" />
-          Edit Event
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            to="/dashboard/admin/events/$eventId/edit"
+            params={{ eventId: event.id }}
+            className="inline-flex items-center gap-2 rounded-full bg-[#0D0D12] px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+          >
+            <Pencil className="h-4 w-4" />
+            Edit Event
+          </Link>
+          {event.status === "draft" && (
+            <button
+              type="button"
+              disabled={assigning}
+              onClick={async () => {
+                setAssigning(true);
+                const { error } = await getSupabaseClient()
+                  .from("events")
+                  .update({ status: "published" })
+                  .eq("id", event.id);
+                if (error) toast.error(error.message);
+                else toast.success("Event published successfully");
+                await loadData();
+                setAssigning(false);
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            >
+              {assigning ? "Publishing..." : "Publish Event"}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Overview Card */}

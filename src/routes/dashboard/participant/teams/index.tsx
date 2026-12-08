@@ -38,7 +38,7 @@ function MyTeamsPage() {
         .select(
           "team_id, teams(id, name, status, invite_code, leader_id, events(title, min_team_size, max_team_size))",
         )
-        .eq("user_id", user.id);
+        .eq("participant_id", user.id);
 
       setRows((data as unknown as MyTeamRow[]) ?? []);
       setLoading(false);

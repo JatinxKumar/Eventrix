@@ -31,14 +31,8 @@ interface PublicEvent {
   status: string;
 }
 
-const categories = [
-  "All",
-  "Hackathon",
-  "Workshop",
-  "Competition",
-  "Seminar",
-  "Cultural",
-];
+const categories = ["All", "Hackathon", "Workshop", "Competition", "Seminar", "Cultural"];
+
 
 function ParticipantEventsExplorePage() {
   const { user } = useAuth();
@@ -70,7 +64,7 @@ function ParticipantEventsExplorePage() {
       setEvents((data as PublicEvent[]) ?? []);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to load events.");
-      toast.error(errorMsg);
+      toast.error(err instanceof Error ? err.message : "Failed to load events.");
     } finally {
       setLoading(false);
     }
@@ -78,6 +72,9 @@ function ParticipantEventsExplorePage() {
 
   useEffect(() => {
     loadEvents();
+    const handleFocus = () => loadEvents();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
   }, [loadEvents]);
 
   const filtered = useMemo(() => {

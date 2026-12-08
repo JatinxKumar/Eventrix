@@ -25,6 +25,7 @@ import { Route as DashboardAdminOrganizersRouteImport } from './routes/dashboard
 import { Route as DashboardOrganizerIndexRouteImport } from './routes/dashboard/organizer/index'
 import { Route as DashboardParticipantIndexRouteImport } from './routes/dashboard/participant/index'
 import { Route as DashboardParticipantProfileRouteImport } from './routes/dashboard/participant/profile'
+import { Route as EventsSlugIndexRouteImport } from './routes/events/$slug/index'
 import { Route as EventsSlugRegisterRouteImport } from './routes/events/$slug/register'
 import { Route as DashboardAdminEventsIndexRouteImport } from './routes/dashboard/admin/events/index'
 import { Route as DashboardAdminEventsNewRouteImport } from './routes/dashboard/admin/events/new'
@@ -121,6 +122,11 @@ const DashboardParticipantProfileRoute =
     path: '/profile',
     getParentRoute: () => DashboardParticipantRoute,
   } as any)
+const EventsSlugIndexRoute = EventsSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EventsSlugRoute,
+} as any)
 const EventsSlugRegisterRoute = EventsSlugRegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -210,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin/': typeof DashboardAdminIndexRoute
   '/dashboard/organizer/': typeof DashboardOrganizerIndexRoute
   '/dashboard/participant/': typeof DashboardParticipantIndexRoute
+  '/events/$slug/': typeof EventsSlugIndexRoute
   '/dashboard/admin/events/new': typeof DashboardAdminEventsNewRoute
   '/dashboard/participant/registrations/$registrationId': typeof DashboardParticipantRegistrationsRegistrationIdRoute
   '/dashboard/participant/teams/$teamId': typeof DashboardParticipantTeamsTeamIdRoute
@@ -227,7 +234,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/events/$slug': typeof EventsSlugRouteWithChildren
   '/dashboard': typeof DashboardIndexRoute
   '/events': typeof EventsIndexRoute
   '/dashboard/admin/organizers': typeof DashboardAdminOrganizersRoute
@@ -236,6 +242,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin': typeof DashboardAdminIndexRoute
   '/dashboard/organizer': typeof DashboardOrganizerIndexRoute
   '/dashboard/participant': typeof DashboardParticipantIndexRoute
+  '/events/$slug': typeof EventsSlugIndexRoute
   '/dashboard/admin/events/new': typeof DashboardAdminEventsNewRoute
   '/dashboard/participant/registrations/$registrationId': typeof DashboardParticipantRegistrationsRegistrationIdRoute
   '/dashboard/participant/teams/$teamId': typeof DashboardParticipantTeamsTeamIdRoute
@@ -267,6 +274,7 @@ export interface FileRoutesById {
   '/dashboard/admin/': typeof DashboardAdminIndexRoute
   '/dashboard/organizer/': typeof DashboardOrganizerIndexRoute
   '/dashboard/participant/': typeof DashboardParticipantIndexRoute
+  '/events/$slug/': typeof EventsSlugIndexRoute
   '/dashboard/admin/events/new': typeof DashboardAdminEventsNewRoute
   '/dashboard/participant/registrations/$registrationId': typeof DashboardParticipantRegistrationsRegistrationIdRoute
   '/dashboard/participant/teams/$teamId': typeof DashboardParticipantTeamsTeamIdRoute
@@ -299,6 +307,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin/'
     | '/dashboard/organizer/'
     | '/dashboard/participant/'
+    | '/events/$slug/'
     | '/dashboard/admin/events/new'
     | '/dashboard/participant/registrations/$registrationId'
     | '/dashboard/participant/teams/$teamId'
@@ -316,7 +325,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/auth/callback'
-    | '/events/$slug'
     | '/dashboard'
     | '/events'
     | '/dashboard/admin/organizers'
@@ -325,6 +333,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin'
     | '/dashboard/organizer'
     | '/dashboard/participant'
+    | '/events/$slug'
     | '/dashboard/admin/events/new'
     | '/dashboard/participant/registrations/$registrationId'
     | '/dashboard/participant/teams/$teamId'
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin/'
     | '/dashboard/organizer/'
     | '/dashboard/participant/'
+    | '/events/$slug/'
     | '/dashboard/admin/events/new'
     | '/dashboard/participant/registrations/$registrationId'
     | '/dashboard/participant/teams/$teamId'
@@ -491,6 +501,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/participant/profile'
       preLoaderRoute: typeof DashboardParticipantProfileRouteImport
       parentRoute: typeof DashboardParticipantRoute
+    }
+    '/events/$slug/': {
+      id: '/events/$slug/'
+      path: '/'
+      fullPath: '/events/$slug/'
+      preLoaderRoute: typeof EventsSlugIndexRouteImport
+      parentRoute: typeof EventsSlugRoute
     }
     '/events/$slug/register': {
       id: '/events/$slug/register'
@@ -662,10 +679,12 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 
 interface EventsSlugRouteChildren {
   EventsSlugRegisterRoute: typeof EventsSlugRegisterRoute
+  EventsSlugIndexRoute: typeof EventsSlugIndexRoute
 }
 
 const EventsSlugRouteChildren: EventsSlugRouteChildren = {
   EventsSlugRegisterRoute: EventsSlugRegisterRoute,
+  EventsSlugIndexRoute: EventsSlugIndexRoute,
 }
 
 const EventsSlugRouteWithChildren = EventsSlugRoute._addFileChildren(

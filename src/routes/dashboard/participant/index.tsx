@@ -71,7 +71,7 @@ function ParticipantOverviewPage() {
         supabase
           .from("team_members")
           .select("id", { count: "exact", head: true })
-          .eq("user_id", user.id),
+          .eq("participant_id", user.id),
         supabase
           .from("certificates")
           .select("id", { count: "exact", head: true })
