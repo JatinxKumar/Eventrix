@@ -5,6 +5,14 @@ SELECT current_database() LIKE 'eventrix_phase2_test%' AND inet_server_addr() = 
   SELECT 1 / 0;
 \endif
 BEGIN;
+\if :{?automatic_certificates}
+UPDATE public.events SET status='draft'
+WHERE id IN ('10000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000005');
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000004','published');
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000005','published');
+\endif
 SET LOCAL ROLE authenticated;
 SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
 SELECT public.register_individual_for_event('10000000-0000-0000-0000-000000000004') AS entry \gset
@@ -49,7 +57,20 @@ SELECT EXISTS(SELECT 1 FROM public.results s JOIN public.rounds d ON d.id=s.roun
 \else
   SELECT 1 / 0;
 \endif
+\if :{?automatic_certificates}
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000004','ongoing');
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000004','completed');
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000005';
+SELECT certificate_number IS NOT NULL AS own_certificate
+FROM public.certificates WHERE registration_id=:'entry' \gset
+\if :own_certificate
+  \echo PASS: participant RLS can read the automatically issued individual certificate
+\else
+  SELECT 1 / 0;
+\endif
+\else
 SELECT public.evaluation_event('10000000-0000-0000-0000-000000000004','issue');
+\endif
 SELECT certificate_number AS certificate FROM public.certificates WHERE registration_id=:'entry' \gset
 SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 SELECT (jsonb_array_length(public.admin_event_analytics()->'trend')=30
@@ -93,5 +114,36 @@ WHERE d.event_id='10000000-0000-0000-0000-000000000005' AND d.round_number=2 AND
   \echo PASS: team scores once on leaderboard and both members qualify
 \else
   SELECT 1 / 0;
+\endif
+\if :{?automatic_certificates}
+SELECT public.assign_event_staff('10000000-0000-0000-0000-000000000005',
+  ARRAY['00000000-0000-0000-0000-000000000002']::uuid[],
+  '00000000-0000-0000-0000-000000000002');
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
+SELECT r.attendance_token AS leader_token FROM public.registrations r WHERE r.id=:'team_entry' \gset
+SELECT r.attendance_token AS member_token, r.id AS member_entry FROM public.registrations r
+WHERE r.team_id=:'team' AND r.id<>:'team_entry' \gset
+SELECT public.evaluation_event('10000000-0000-0000-0000-000000000005','check_in',jsonb_build_object('code',:'leader_token'));
+SELECT public.evaluation_event('10000000-0000-0000-0000-000000000005','issue');
+SELECT certificate_number AS original_certificate, issued_at AS original_issue_time
+FROM public.certificates WHERE registration_id=:'team_entry' \gset
+SELECT public.evaluation_event('10000000-0000-0000-0000-000000000005','check_in',jsonb_build_object('code',:'member_token'));
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000005','ongoing');
+SELECT public.transition_event_status('10000000-0000-0000-0000-000000000005','completed');
+SELECT EXISTS(SELECT 1 FROM public.certificates WHERE registration_id=:'team_entry'
+ AND certificate_number=:'original_certificate' AND issued_at=:'original_issue_time') AS preserved \gset
+\if :preserved
+  \echo PASS: existing team certificate kept its identifier and issuance time
+\else
+  SELECT 1 / 0;
+\endif
+SET LOCAL request.jwt.claim.sub = '00000000-0000-0000-0000-000000000006';
+SELECT (count(*)=1 AND bool_and(public.verify_event_certificate(certificate_number) IS NOT NULL)) AS own_team_certificate
+FROM public.certificates WHERE registration_id=:'member_entry' \gset
+\if :own_team_certificate
+  \echo PASS: checked-in teammate can read and verify their automatically issued certificate
+\else
+  SELECT 1 / 0;
+\endif
 \endif
 ROLLBACK;

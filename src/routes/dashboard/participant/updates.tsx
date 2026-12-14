@@ -20,23 +20,34 @@ function Updates() {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    void getSupabaseClient()
-      .from("registrations")
-      .select(
-        "id, events(title), results(published_at), attendance(checked_in_at), certificates(certificate_number)",
-      )
-      .eq("participant_id", user.id)
-      .order("registered_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) setMessage(error.message);
-        else {
-          setRows((data ?? []) as unknown as Update[]);
-          setMessage("");
-        }
-      });
+    let loading = false;
+    const refresh = async () => {
+      if (loading) return;
+      loading = true;
+      const { data, error } = await getSupabaseClient()
+        .from("registrations")
+        .select(
+          "id, events(title), results(published_at), attendance(checked_in_at), certificates(certificate_number)",
+        )
+        .eq("participant_id", user.id)
+        .order("registered_at", { ascending: false });
+      loading = false;
+      if (!active) return;
+      if (error) setMessage(error.message);
+      else {
+        setRows((data ?? []) as unknown as Update[]);
+        setMessage("");
+      }
+    };
+    void refresh();
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 5000);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
     };
   }, [user]);
   const updates = rows.flatMap((row) => {
