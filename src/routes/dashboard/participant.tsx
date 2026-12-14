@@ -29,13 +29,13 @@ function ParticipantLayout() {
       to: "/dashboard/participant/teams",
       active: pathname.startsWith("/dashboard/participant/teams"),
     },
-    { label: "My Certificates", icon: Award },
     {
       label: "Profile",
       icon: User,
       to: "/dashboard/participant/profile",
       active: pathname.startsWith("/dashboard/participant/profile"),
     },
+    { label: "Updates and certificates", icon: Award, to: "/dashboard/participant/updates" },
   ];
 
   return (

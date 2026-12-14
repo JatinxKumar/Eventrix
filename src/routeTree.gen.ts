@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as CertificateCertificateIdRouteImport } from './routes/certificate.$certificateId'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardAdminRouteImport } from './routes/dashboard/admin'
 import { Route as DashboardOrganizerRouteImport } from './routes/dashboard/organizer'
@@ -21,10 +23,14 @@ import { Route as DashboardParticipantRouteImport } from './routes/dashboard/par
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as DashboardAdminIndexRouteImport } from './routes/dashboard/admin/index'
+import { Route as DashboardAdminAnalyticsRouteImport } from './routes/dashboard/admin/analytics'
 import { Route as DashboardAdminOrganizersRouteImport } from './routes/dashboard/admin/organizers'
+import { Route as DashboardAdminParticipantsRouteImport } from './routes/dashboard/admin/participants'
+import { Route as DashboardAdminSettingsRouteImport } from './routes/dashboard/admin/settings'
 import { Route as DashboardOrganizerIndexRouteImport } from './routes/dashboard/organizer/index'
 import { Route as DashboardParticipantIndexRouteImport } from './routes/dashboard/participant/index'
 import { Route as DashboardParticipantProfileRouteImport } from './routes/dashboard/participant/profile'
+import { Route as DashboardParticipantUpdatesRouteImport } from './routes/dashboard/participant/updates'
 import { Route as EventsSlugIndexRouteImport } from './routes/events/$slug/index'
 import { Route as EventsSlugRegisterRouteImport } from './routes/events/$slug/register'
 import { Route as DashboardAdminEventsIndexRouteImport } from './routes/dashboard/admin/events/index'
@@ -54,6 +60,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -64,6 +75,12 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertificateCertificateIdRoute =
+  CertificateCertificateIdRouteImport.update({
+    id: '/certificate/$certificateId',
+    path: '/certificate/$certificateId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -99,12 +116,28 @@ const DashboardAdminIndexRoute = DashboardAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardAdminRoute,
 } as any)
+const DashboardAdminAnalyticsRoute = DashboardAdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => DashboardAdminRoute,
+} as any)
 const DashboardAdminOrganizersRoute =
   DashboardAdminOrganizersRouteImport.update({
     id: '/organizers',
     path: '/organizers',
     getParentRoute: () => DashboardAdminRoute,
   } as any)
+const DashboardAdminParticipantsRoute =
+  DashboardAdminParticipantsRouteImport.update({
+    id: '/participants',
+    path: '/participants',
+    getParentRoute: () => DashboardAdminRoute,
+  } as any)
+const DashboardAdminSettingsRoute = DashboardAdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardAdminRoute,
+} as any)
 const DashboardOrganizerIndexRoute = DashboardOrganizerIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -120,6 +153,12 @@ const DashboardParticipantProfileRoute =
   DashboardParticipantProfileRouteImport.update({
     id: '/profile',
     path: '/profile',
+    getParentRoute: () => DashboardParticipantRoute,
+  } as any)
+const DashboardParticipantUpdatesRoute =
+  DashboardParticipantUpdatesRouteImport.update({
+    id: '/updates',
+    path: '/updates',
     getParentRoute: () => DashboardParticipantRoute,
   } as any)
 const EventsSlugIndexRoute = EventsSlugIndexRouteImport.update({
@@ -202,16 +241,22 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/certificate/$certificateId': typeof CertificateCertificateIdRoute
   '/dashboard/admin': typeof DashboardAdminRouteWithChildren
   '/dashboard/organizer': typeof DashboardOrganizerRouteWithChildren
   '/dashboard/participant': typeof DashboardParticipantRouteWithChildren
   '/events/$slug': typeof EventsSlugRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/events/': typeof EventsIndexRoute
+  '/dashboard/admin/analytics': typeof DashboardAdminAnalyticsRoute
   '/dashboard/admin/organizers': typeof DashboardAdminOrganizersRoute
+  '/dashboard/admin/participants': typeof DashboardAdminParticipantsRoute
+  '/dashboard/admin/settings': typeof DashboardAdminSettingsRoute
   '/dashboard/participant/profile': typeof DashboardParticipantProfileRoute
+  '/dashboard/participant/updates': typeof DashboardParticipantUpdatesRoute
   '/events/$slug/register': typeof EventsSlugRegisterRoute
   '/dashboard/admin/': typeof DashboardAdminIndexRoute
   '/dashboard/organizer/': typeof DashboardOrganizerIndexRoute
@@ -232,12 +277,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/certificate/$certificateId': typeof CertificateCertificateIdRoute
   '/dashboard': typeof DashboardIndexRoute
   '/events': typeof EventsIndexRoute
+  '/dashboard/admin/analytics': typeof DashboardAdminAnalyticsRoute
   '/dashboard/admin/organizers': typeof DashboardAdminOrganizersRoute
+  '/dashboard/admin/participants': typeof DashboardAdminParticipantsRoute
+  '/dashboard/admin/settings': typeof DashboardAdminSettingsRoute
   '/dashboard/participant/profile': typeof DashboardParticipantProfileRoute
+  '/dashboard/participant/updates': typeof DashboardParticipantUpdatesRoute
   '/events/$slug/register': typeof EventsSlugRegisterRoute
   '/dashboard/admin': typeof DashboardAdminIndexRoute
   '/dashboard/organizer': typeof DashboardOrganizerIndexRoute
@@ -260,16 +311,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/certificate/$certificateId': typeof CertificateCertificateIdRoute
   '/dashboard/admin': typeof DashboardAdminRouteWithChildren
   '/dashboard/organizer': typeof DashboardOrganizerRouteWithChildren
   '/dashboard/participant': typeof DashboardParticipantRouteWithChildren
   '/events/$slug': typeof EventsSlugRouteWithChildren
   '/dashboard/': typeof DashboardIndexRoute
   '/events/': typeof EventsIndexRoute
+  '/dashboard/admin/analytics': typeof DashboardAdminAnalyticsRoute
   '/dashboard/admin/organizers': typeof DashboardAdminOrganizersRoute
+  '/dashboard/admin/participants': typeof DashboardAdminParticipantsRoute
+  '/dashboard/admin/settings': typeof DashboardAdminSettingsRoute
   '/dashboard/participant/profile': typeof DashboardParticipantProfileRoute
+  '/dashboard/participant/updates': typeof DashboardParticipantUpdatesRoute
   '/events/$slug/register': typeof EventsSlugRegisterRoute
   '/dashboard/admin/': typeof DashboardAdminIndexRoute
   '/dashboard/organizer/': typeof DashboardOrganizerIndexRoute
@@ -293,16 +350,22 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/auth/callback'
+    | '/certificate/$certificateId'
     | '/dashboard/admin'
     | '/dashboard/organizer'
     | '/dashboard/participant'
     | '/events/$slug'
     | '/dashboard/'
     | '/events/'
+    | '/dashboard/admin/analytics'
     | '/dashboard/admin/organizers'
+    | '/dashboard/admin/participants'
+    | '/dashboard/admin/settings'
     | '/dashboard/participant/profile'
+    | '/dashboard/participant/updates'
     | '/events/$slug/register'
     | '/dashboard/admin/'
     | '/dashboard/organizer/'
@@ -323,12 +386,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/auth/callback'
+    | '/certificate/$certificateId'
     | '/dashboard'
     | '/events'
+    | '/dashboard/admin/analytics'
     | '/dashboard/admin/organizers'
+    | '/dashboard/admin/participants'
+    | '/dashboard/admin/settings'
     | '/dashboard/participant/profile'
+    | '/dashboard/participant/updates'
     | '/events/$slug/register'
     | '/dashboard/admin'
     | '/dashboard/organizer'
@@ -350,16 +419,22 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/reset-password'
     | '/signup'
     | '/auth/callback'
+    | '/certificate/$certificateId'
     | '/dashboard/admin'
     | '/dashboard/organizer'
     | '/dashboard/participant'
     | '/events/$slug'
     | '/dashboard/'
     | '/events/'
+    | '/dashboard/admin/analytics'
     | '/dashboard/admin/organizers'
+    | '/dashboard/admin/participants'
+    | '/dashboard/admin/settings'
     | '/dashboard/participant/profile'
+    | '/dashboard/participant/updates'
     | '/events/$slug/register'
     | '/dashboard/admin/'
     | '/dashboard/organizer/'
@@ -382,8 +457,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  CertificateCertificateIdRoute: typeof CertificateCertificateIdRoute
   EventsSlugRoute: typeof EventsSlugRouteWithChildren
   EventsIndexRoute: typeof EventsIndexRoute
 }
@@ -411,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -423,6 +507,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certificate/$certificateId': {
+      id: '/certificate/$certificateId'
+      path: '/certificate/$certificateId'
+      fullPath: '/certificate/$certificateId'
+      preLoaderRoute: typeof CertificateCertificateIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/': {
@@ -474,11 +565,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAdminIndexRouteImport
       parentRoute: typeof DashboardAdminRoute
     }
+    '/dashboard/admin/analytics': {
+      id: '/dashboard/admin/analytics'
+      path: '/analytics'
+      fullPath: '/dashboard/admin/analytics'
+      preLoaderRoute: typeof DashboardAdminAnalyticsRouteImport
+      parentRoute: typeof DashboardAdminRoute
+    }
     '/dashboard/admin/organizers': {
       id: '/dashboard/admin/organizers'
       path: '/organizers'
       fullPath: '/dashboard/admin/organizers'
       preLoaderRoute: typeof DashboardAdminOrganizersRouteImport
+      parentRoute: typeof DashboardAdminRoute
+    }
+    '/dashboard/admin/participants': {
+      id: '/dashboard/admin/participants'
+      path: '/participants'
+      fullPath: '/dashboard/admin/participants'
+      preLoaderRoute: typeof DashboardAdminParticipantsRouteImport
+      parentRoute: typeof DashboardAdminRoute
+    }
+    '/dashboard/admin/settings': {
+      id: '/dashboard/admin/settings'
+      path: '/settings'
+      fullPath: '/dashboard/admin/settings'
+      preLoaderRoute: typeof DashboardAdminSettingsRouteImport
       parentRoute: typeof DashboardAdminRoute
     }
     '/dashboard/organizer/': {
@@ -500,6 +612,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/dashboard/participant/profile'
       preLoaderRoute: typeof DashboardParticipantProfileRouteImport
+      parentRoute: typeof DashboardParticipantRoute
+    }
+    '/dashboard/participant/updates': {
+      id: '/dashboard/participant/updates'
+      path: '/updates'
+      fullPath: '/dashboard/participant/updates'
+      preLoaderRoute: typeof DashboardParticipantUpdatesRouteImport
       parentRoute: typeof DashboardParticipantRoute
     }
     '/events/$slug/': {
@@ -597,7 +716,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardAdminRouteChildren {
+  DashboardAdminAnalyticsRoute: typeof DashboardAdminAnalyticsRoute
   DashboardAdminOrganizersRoute: typeof DashboardAdminOrganizersRoute
+  DashboardAdminParticipantsRoute: typeof DashboardAdminParticipantsRoute
+  DashboardAdminSettingsRoute: typeof DashboardAdminSettingsRoute
   DashboardAdminIndexRoute: typeof DashboardAdminIndexRoute
   DashboardAdminEventsNewRoute: typeof DashboardAdminEventsNewRoute
   DashboardAdminEventsIndexRoute: typeof DashboardAdminEventsIndexRoute
@@ -606,7 +728,10 @@ interface DashboardAdminRouteChildren {
 }
 
 const DashboardAdminRouteChildren: DashboardAdminRouteChildren = {
+  DashboardAdminAnalyticsRoute: DashboardAdminAnalyticsRoute,
   DashboardAdminOrganizersRoute: DashboardAdminOrganizersRoute,
+  DashboardAdminParticipantsRoute: DashboardAdminParticipantsRoute,
+  DashboardAdminSettingsRoute: DashboardAdminSettingsRoute,
   DashboardAdminIndexRoute: DashboardAdminIndexRoute,
   DashboardAdminEventsNewRoute: DashboardAdminEventsNewRoute,
   DashboardAdminEventsIndexRoute: DashboardAdminEventsIndexRoute,
@@ -636,6 +761,7 @@ const DashboardOrganizerRouteWithChildren =
 
 interface DashboardParticipantRouteChildren {
   DashboardParticipantProfileRoute: typeof DashboardParticipantProfileRoute
+  DashboardParticipantUpdatesRoute: typeof DashboardParticipantUpdatesRoute
   DashboardParticipantIndexRoute: typeof DashboardParticipantIndexRoute
   DashboardParticipantRegistrationsRegistrationIdRoute: typeof DashboardParticipantRegistrationsRegistrationIdRoute
   DashboardParticipantTeamsTeamIdRoute: typeof DashboardParticipantTeamsTeamIdRoute
@@ -646,6 +772,7 @@ interface DashboardParticipantRouteChildren {
 
 const DashboardParticipantRouteChildren: DashboardParticipantRouteChildren = {
   DashboardParticipantProfileRoute: DashboardParticipantProfileRoute,
+  DashboardParticipantUpdatesRoute: DashboardParticipantUpdatesRoute,
   DashboardParticipantIndexRoute: DashboardParticipantIndexRoute,
   DashboardParticipantRegistrationsRegistrationIdRoute:
     DashboardParticipantRegistrationsRegistrationIdRoute,
@@ -695,8 +822,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRouteWithChildren,
   LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  CertificateCertificateIdRoute: CertificateCertificateIdRoute,
   EventsSlugRoute: EventsSlugRouteWithChildren,
   EventsIndexRoute: EventsIndexRoute,
 }

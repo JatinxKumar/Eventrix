@@ -9,8 +9,9 @@ export const Route = createFileRoute("/dashboard/participant/profile")({
 });
 
 function ParticipantProfilePage() {
-  const { user } = useAuth();
+  const { user, retryAuth } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [readError, setReadError] = useState("");
   const [saving, setSaving] = useState(false);
 
   const [fullName, setFullName] = useState("");
@@ -30,6 +31,7 @@ function ParticipantProfilePage() {
         .eq("id", user.id)
         .single();
 
+      setReadError(error?.message ?? (data ? "" : "Profile unavailable."));
       if (!error && data) {
         setFullName(data.full_name ?? "");
         setEmail(data.email ?? user.email ?? "");
@@ -46,12 +48,12 @@ function ParticipantProfilePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || saving || !fullName.trim()) return;
     setSaving(true);
-    const { error } = await getSupabaseClient()
+    const { data, error } = await getSupabaseClient()
       .from("profiles")
       .update({
-        full_name: fullName,
+        full_name: fullName.trim(),
         roll_number: rollNumber || null,
         university: university || null,
         department: department || null,
@@ -59,14 +61,21 @@ function ParticipantProfilePage() {
         phone: phone || null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", user.id);
+      .eq("id", user.id)
+      .select("id")
+      .maybeSingle();
 
-    if (error) toast.error(error.message);
-    else toast.success("Profile updated.");
+    if (error || !data) toast.error(error?.message ?? "No profile was updated.");
+    else {
+      toast.success("Profile updated.");
+      await retryAuth();
+    }
     setSaving(false);
   };
 
   if (loading) return <div className="h-64 animate-pulse rounded-3xl bg-zinc-200" />;
+
+  if (readError) return <p role="alert">{readError}</p>;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

@@ -1,3 +1,4 @@
+import { EvaluationEvent } from "../../../components/EvaluationEvent";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Calendar, MapPin, Users, Share2, ArrowLeft, Clock } from "lucide-react";
@@ -51,7 +52,8 @@ function PublicEventDetailsPage() {
           "id, title, short_description, description, category, venue, cover_image, start_date, end_date, registration_deadline, capacity, registration_type, min_team_size, max_team_size, status, slug, rules",
         )
         .eq("slug", slug)
-        .in("status", ["published", "ongoing", "completed"]).maybeSingle()
+        .in("status", ["published", "ongoing", "completed"])
+        .maybeSingle();
 
       setEvent((data as PublicEventDetail) ?? null);
       setLoading(false);
@@ -85,7 +87,7 @@ function PublicEventDetailsPage() {
   }
 
   const deadlinePassed = new Date(event.registration_deadline) <= new Date();
-  const registrationClosed = deadlinePassed || !["published", "ongoing"].includes(event.status);
+  const registrationClosed = deadlinePassed || event.status !== "published";
 
   const handleRegisterClick = () => {
     if (registrationClosed) return;
@@ -174,7 +176,8 @@ function PublicEventDetailsPage() {
               <p className="mt-1 flex items-center gap-1.5 text-sm font-bold capitalize">
                 <Users className="h-4 w-4 text-[#7C3AED]" />
                 {event.registration_type}
-                {event.registration_type === "team" && ` (${event.min_team_size}–${event.max_team_size})`}
+                {event.registration_type === "team" &&
+                  ` (${event.min_team_size}–${event.max_team_size})`}
               </p>
             </div>
             <div>
@@ -225,6 +228,9 @@ function PublicEventDetailsPage() {
         </div>
       </main>
 
+      <div className="mx-auto max-w-6xl px-6 pb-8">
+        <EvaluationEvent eventId={event.id} />
+      </div>
       <ShareEventDialog
         open={shareOpen}
         onClose={() => setShareOpen(false)}

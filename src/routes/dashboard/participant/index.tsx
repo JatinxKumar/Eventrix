@@ -74,8 +74,8 @@ function ParticipantOverviewPage() {
           .eq("participant_id", user.id),
         supabase
           .from("certificates")
-          .select("id", { count: "exact", head: true })
-          .eq("participant_id", user.id),
+          .select("id, registrations!inner(participant_id)", { count: "exact", head: true })
+          .eq("registrations.participant_id", user.id),
         supabase
           .from("events")
           .select("id, title, category, venue, start_date, slug")
@@ -84,7 +84,8 @@ function ParticipantOverviewPage() {
           .limit(3),
       ]);
 
-      if (regRes.error) throw regRes.error;
+      const error = regRes.error ?? teamRes.error ?? certRes.error ?? recRes.error;
+      if (error) throw new Error(error.message);
       setRegs((regRes.data as unknown as RegRow[]) ?? []);
       setTeamCount(teamRes.count ?? 0);
       setCertCount(certRes.count ?? 0);

@@ -15,7 +15,9 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { redirect?: string | undefined; message?: string | undefined } => ({
     redirect: typeof search["redirect"] === "string" ? search["redirect"] : undefined,
     message: typeof search["message"] === "string" ? search["message"] : undefined,
   }),
@@ -152,6 +154,9 @@ function LoginPage() {
       </div>
 
       {/* Login Form */}
+      <Link to="/reset-password" className="mb-3 inline-block text-sm underline">
+        Forgot password?
+      </Link>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div>
           <label className="block text-sm font-semibold text-[#14141B]" htmlFor="login-email">

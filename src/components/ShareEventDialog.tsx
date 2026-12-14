@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { QRCodeSVG } from "qrcode.react";
+import { DownloadQr } from "./DownloadQr";
 import { Copy, ExternalLink, Mail, MessageCircle, Share2, X, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -109,7 +109,7 @@ export function ShareEventDialog({
           {/* QR + Share Actions */}
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <div className="rounded-2xl border border-zinc-200 bg-white p-3">
-              <QRCodeSVG value={publicUrl} size={112} level="M" />
+              <DownloadQr value={publicUrl} filename="eventrix-event" />
             </div>
             <div className="flex flex-1 flex-col gap-2.5 w-full">
               <a

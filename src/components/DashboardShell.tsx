@@ -34,6 +34,12 @@ export function DashboardShell({
   const { user, profile, authStatus, authError, retryAuth, signOut } = useAuth();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const load = () => setCollapsed(localStorage.getItem("eventrix.sidebar.collapsed") === "true");
+    load();
+    window.addEventListener("eventrix:sidebar", load);
+    return () => window.removeEventListener("eventrix:sidebar", load);
+  }, []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 

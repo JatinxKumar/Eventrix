@@ -1,3 +1,4 @@
+import { EvaluationEvent } from "../../../../../components/EvaluationEvent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Share2, Rocket, Users, Calendar, MapPin, Lock } from "lucide-react";
@@ -54,6 +55,7 @@ function OrganizerEventManagePage() {
   const [regCount, setRegCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
+  const [transitioning, setTransitioning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [publishConfirm, setPublishConfirm] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
@@ -82,10 +84,7 @@ function OrganizerEventManagePage() {
         .eq("event_id", eventId)
         .eq("user_id", user.id)
         .maybeSingle(),
-      supabase
-        .from("event_staff")
-        .select("id, staff_role, profiles(full_name, email)")
-        .eq("event_id", eventId),
+      supabase.rpc("list_event_staff", { p_event_id: eventId }),
       supabase
         .from("registrations")
         .select("id", { count: "exact", head: true })
@@ -110,7 +109,18 @@ function OrganizerEventManagePage() {
       setMinTeam(ev.min_team_size ?? 1);
       setMaxTeam(ev.max_team_size ?? 4);
     }
-    setTeam((teamRes.data as unknown as StaffMember[]) ?? []);
+    if (teamRes.error)
+      toast.error(
+        teamRes.error.code === "PGRST202"
+          ? "The full staff roster requires the database release."
+          : teamRes.error.message,
+      );
+    if (regRes.error) toast.error(regRes.error.message);
+    setTeam(
+      ((teamRes.data ?? []) as { id: string; staff_role: string; full_name: string }[]).map(
+        (row) => ({ ...row, profiles: { full_name: row.full_name, email: null } }),
+      ),
+    );
     setRegCount(regRes.count ?? 0);
     setLoading(false);
   }, [eventId, user]);
@@ -123,6 +133,11 @@ function OrganizerEventManagePage() {
     e.preventDefault();
     if (!event) return;
     setSaving(true);
+    if (!regDeadline || !Number.isFinite(Date.parse(regDeadline))) {
+      toast.error("Enter a valid registration deadline.");
+      setSaving(false);
+      return;
+    }
     const payload: Record<string, unknown> = {
       short_description: shortDesc || null,
       description: desc || null,
@@ -138,9 +153,14 @@ function OrganizerEventManagePage() {
       payload["max_team_size"] = regType === "team" ? maxTeam : 1;
     }
 
-    const { error } = await getSupabaseClient().from("events").update(payload).eq("id", event.id);
+    const { data, error } = await getSupabaseClient()
+      .from("events")
+      .update(payload)
+      .eq("id", event.id)
+      .select("id")
+      .maybeSingle();
 
-    if (error) toast.error(error.message);
+    if (error || !data) toast.error(error?.message ?? "No event settings were updated.");
     else {
       toast.success("Event settings saved.");
       loadEvent();
@@ -149,7 +169,8 @@ function OrganizerEventManagePage() {
   };
 
   const handleTransition = async (targetStatus: string) => {
-    if (!event) return;
+    if (!event || staffRole !== "lead_organizer" || transitioning) return;
+    setTransitioning(true);
     const { error } = await getSupabaseClient().rpc("transition_event_status", {
       p_event_id: event.id,
       p_new_status: targetStatus,
@@ -161,6 +182,7 @@ function OrganizerEventManagePage() {
       loadEvent();
     }
     setPublishConfirm(null);
+    setTransitioning(false);
   };
 
   if (loading) return <div className="h-64 animate-pulse rounded-3xl bg-zinc-200" />;
@@ -196,10 +218,10 @@ function OrganizerEventManagePage() {
     { id: "overview", label: "Overview" },
     { id: "registration", label: "Registration Settings" },
     { id: "team", label: "Organizing Team" },
-    { id: "participants", label: "Participants", soon: true },
-    { id: "attendance", label: "Attendance", soon: true },
-    { id: "rounds", label: "Rounds & Results", soon: true },
-    { id: "certificates", label: "Certificates", soon: true },
+    { id: "participants", label: "Participants" },
+    { id: "attendance", label: "Attendance" },
+    { id: "rounds", label: "Rounds & Results" },
+    { id: "certificates", label: "Certificates" },
   ];
 
   return (
@@ -286,11 +308,6 @@ function OrganizerEventManagePage() {
             }`}
           >
             {t.label}
-            {t.soon && (
-              <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 text-[10px] text-zinc-600">
-                Soon
-              </span>
-            )}
           </button>
         ))}
       </div>
@@ -468,14 +485,7 @@ function OrganizerEventManagePage() {
       {(activeTab === "participants" ||
         activeTab === "attendance" ||
         activeTab === "rounds" ||
-        activeTab === "certificates") && (
-        <div className="rounded-3xl border border-dashed border-zinc-300 bg-white p-12 text-center">
-          <p className="text-base font-bold capitalize">{activeTab} Module Upcoming</p>
-          <p className="mt-1 text-sm text-zinc-500">
-            This module will be enabled in the next implementation phase.
-          </p>
-        </div>
-      )}
+        activeTab === "certificates") && <EvaluationEvent eventId={eventId} mode={activeTab} />}
 
       {publishConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -498,6 +508,7 @@ function OrganizerEventManagePage() {
               </button>
               <button
                 type="button"
+                disabled={transitioning}
                 onClick={() => handleTransition(publishConfirm)}
                 className="rounded-full bg-[#7C3AED] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6D28D9]"
               >

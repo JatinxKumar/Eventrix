@@ -125,11 +125,18 @@ function WhyEventrixIllustration({
         <div className="why-forms">
           <div className="why-form" />
           <div className="why-form" />
-          <div className="why-form"><span /><span /><span /><span /></div>
+          <div className="why-form">
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
         <div className="why-form-path" />
         <div className="why-confirmation">
-          <strong><CheckCircle2 /> Registration confirmed</strong>
+          <strong>
+            <CheckCircle2 /> Registration confirmed
+          </strong>
           <span>One unified workflow</span>
         </div>
       </div>
@@ -144,19 +151,35 @@ function WhyEventrixIllustration({
           <QrCode className="why-qr" strokeWidth={1.7} />
           <div className="why-scan-line" />
         </div>
-        <div className="why-check-in"><CheckCircle2 /> Check-in successful</div>
+        <div className="why-check-in">
+          <CheckCircle2 /> Check-in successful
+        </div>
       </div>
     );
   }
 
   return (
     <div className="why-visual why-teams" aria-hidden="true">
-      <div className="why-admin"><strong>Admin</strong><span>Control center</span></div>
-      <div className="why-team-paths"><span /></div>
+      <div className="why-admin">
+        <strong>Admin</strong>
+        <span>Control center</span>
+      </div>
+      <div className="why-team-paths">
+        <span />
+      </div>
       <div className="why-team-roles">
-        <div><i />Organizer</div>
-        <div><i />Volunteer</div>
-        <div><i />Participant</div>
+        <div>
+          <i />
+          Organizer
+        </div>
+        <div>
+          <i />
+          Volunteer
+        </div>
+        <div>
+          <i />
+          Participant
+        </div>
       </div>
       <div className="why-workspace">Connected workspace</div>
     </div>
@@ -346,8 +369,8 @@ function Index() {
     .slice(0, 2)
     .toUpperCase();
   const avatarUrl =
-    (user?.user_metadata?.avatar_url as string | undefined) ||
-    (user?.user_metadata?.picture as string | undefined);
+    (user?.user_metadata?.["avatar_url"] as string | undefined) ||
+    (user?.user_metadata?.["picture"] as string | undefined);
   const roleLabel = profile
     ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
     : "Participant";
@@ -682,7 +705,10 @@ function Index() {
                         <CheckCircle2 />
                         {label}
                       </div>
-                      <div className="hero-workflow-lines"><span /><span /></div>
+                      <div className="hero-workflow-lines">
+                        <span />
+                        <span />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -692,13 +718,18 @@ function Index() {
                   <div className="hero-qr-pass">
                     <div className="hero-qr-symbol">
                       <div className="hero-qr-grid">
-                        {heroQrRows.join("").split("").map((cell, index) => (
-                          <span key={index} data-filled={cell === "1" ? "" : undefined} />
-                        ))}
+                        {heroQrRows
+                          .join("")
+                          .split("")
+                          .map((cell, index) => (
+                            <span key={index} data-filled={cell === "1" ? "" : undefined} />
+                          ))}
                       </div>
                       <div className="hero-qr-scan" />
                     </div>
-                    <div className="hero-verified"><CheckCircle2 /> Verified</div>
+                    <div className="hero-verified">
+                      <CheckCircle2 /> Verified
+                    </div>
                   </div>
                 </div>
                 <div className="rounded-3xl bg-[#FBF7EE] p-5 text-[#14141B]">
@@ -770,7 +801,9 @@ function Index() {
                   <WhyEventrixIllustration type={item.illustration} />
                   <div className="why-copy p-6 lg:p-7">
                     <h3 className="text-xl font-bold tracking-tight lg:text-2xl">{item.title}</h3>
-                    <p className="mt-2 text-base leading-relaxed text-zinc-600">{item.description}</p>
+                    <p className="mt-2 text-base leading-relaxed text-zinc-600">
+                      {item.description}
+                    </p>
                   </div>
                 </article>
               </div>

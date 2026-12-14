@@ -66,7 +66,9 @@ function EventRegisterPage() {
     );
   }
 
-  if (!user || !profile) return null;
+  if (!user) return null;
+  if (profile?.role !== "participant")
+    return <p role="alert">A participant account is required to register.</p>;
 
   if (!event) {
     return (
@@ -81,6 +83,7 @@ function EventRegisterPage() {
 
   const handleIndividualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!agreed) {
       toast.error("Please accept the event rules to continue.");
       return;
@@ -89,51 +92,56 @@ function EventRegisterPage() {
     const { data, error } = await getSupabaseClient().rpc("register_individual_for_event", {
       p_event_id: event.id,
     });
-    if (error) {
-      toast.error(error.message);
+    if (error || typeof data !== "string" || !data) {
+      toast.error(error?.message ?? "The server returned no registration or team ID.");
       setSubmitting(false);
       return;
     }
     toast.success("Registration confirmed!");
     router.navigate({
       to: "/dashboard/participant/registrations/$registrationId",
-      params: { registrationId: data as string },
+      params: { registrationId: data },
     });
   };
 
   const handleTeamSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    if (teamMode === "create" ? teamName.trim().length < 2 : !inviteCode.trim()) {
+      toast.error("Enter a valid team name or invite code.");
+      return;
+    }
     setSubmitting(true);
     const supabase = getSupabaseClient();
     if (teamMode === "create") {
       const { data, error } = await supabase.rpc("create_event_team", {
         p_event_id: event.id,
-        p_team_name: teamName,
+        p_team_name: teamName.trim(),
       });
-      if (error) {
-        toast.error(error.message);
+      if (error || typeof data !== "string" || !data) {
+        toast.error(error?.message ?? "The server returned no registration or team ID.");
         setSubmitting(false);
         return;
       }
       toast.success("Team created! Invite members and submit final registration.");
       router.navigate({
         to: "/dashboard/participant/teams/$teamId",
-        params: { teamId: data as string },
+        params: { teamId: data },
       });
     } else {
       const { data, error } = await supabase.rpc("join_event_team", {
         p_event_id: event.id,
-        p_invite_code: inviteCode,
+        p_invite_code: inviteCode.trim(),
       });
-      if (error) {
-        toast.error(error.message);
+      if (error || typeof data !== "string" || !data) {
+        toast.error(error?.message ?? "The server returned no registration or team ID.");
         setSubmitting(false);
         return;
       }
       toast.success("Joined team successfully!");
       router.navigate({
         to: "/dashboard/participant/teams/$teamId",
-        params: { teamId: data as string },
+        params: { teamId: data },
       });
     }
   };

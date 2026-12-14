@@ -25,7 +25,7 @@ interface TeamDetail {
 
 interface MemberRow {
   id: string;
-  user_id: string;
+  participant_id: string;
   profiles: { full_name: string | null; email: string | null } | null;
 }
 
@@ -35,6 +35,7 @@ function TeamDetailPage() {
   const router = useRouter();
   const [team, setTeam] = useState<TeamDetail | null>(null);
   const [members, setMembers] = useState<MemberRow[]>([]);
+  const [readError, setReadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [finalizing, setFinalizing] = useState(false);
 
@@ -51,9 +52,11 @@ function TeamDetailPage() {
         .maybeSingle(),
       supabase
         .from("team_members")
-        .select("id, user_id, profiles(full_name, email)")
+        .select("id, participant_id, profiles(full_name, email)")
         .eq("team_id", teamId),
     ]);
+    const error = tRes.error ?? mRes.error;
+    setReadError(error?.message ?? "");
     setTeam((tRes.data as unknown as TeamDetail) ?? null);
     setMembers((mRes.data as unknown as MemberRow[]) ?? []);
     setLoading(false);
@@ -64,6 +67,7 @@ function TeamDetailPage() {
   }, [loadTeam]);
 
   const handleFinalize = async () => {
+    if (!canFinalize || finalizing) return;
     setFinalizing(true);
     const { error } = await getSupabaseClient().rpc("finalize_team_registration", {
       p_team_id: teamId,
@@ -77,17 +81,24 @@ function TeamDetailPage() {
     setFinalizing(false);
   };
 
-  const handleRemoveMember = async (memberRowId: string, isSelf: boolean) => {
-    const { error } = await getSupabaseClient().from("team_members").delete().eq("id", memberRowId);
+  const handleRemoveMember = async (participantId: string, isSelf: boolean) => {
+    if (finalizing) return;
+    setFinalizing(true);
+    const { error } = await getSupabaseClient().rpc("remove_draft_team_member", {
+      p_team_id: teamId,
+      p_participant_id: participantId,
+    });
     if (error) toast.error(error.message);
     else {
       toast.success(isSelf ? "You left the team." : "Member removed.");
       if (isSelf) router.navigate({ to: "/dashboard/participant/teams" });
-      else loadTeam();
+      else await loadTeam();
     }
+    setFinalizing(false);
   };
 
   if (loading) return <div className="h-64 animate-pulse rounded-3xl bg-zinc-200" />;
+  if (readError) return <p role="alert">{readError}</p>;
   if (!team) return <p className="text-sm text-zinc-500">Team not found.</p>;
 
   const isLeader = team.leader_id === user?.id;
@@ -137,8 +148,8 @@ function TeamDetailPage() {
           </h2>
           <div className="mt-3 divide-y divide-zinc-100">
             {members.map((m) => {
-              const isSelf = m.user_id === user?.id;
-              const memberIsLeader = m.user_id === team.leader_id;
+              const isSelf = m.participant_id === user?.id;
+              const memberIsLeader = m.participant_id === team.leader_id;
               return (
                 <div key={m.id} className="flex items-center justify-between py-3">
                   <div>
@@ -155,7 +166,8 @@ function TeamDetailPage() {
                   {team.status === "draft" && !memberIsLeader && (isLeader || isSelf) && (
                     <button
                       type="button"
-                      onClick={() => handleRemoveMember(m.id, isSelf)}
+                      disabled={finalizing}
+                      onClick={() => handleRemoveMember(m.participant_id, isSelf)}
                       className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
                       title={isSelf ? "Leave team" : "Remove member"}
                     >

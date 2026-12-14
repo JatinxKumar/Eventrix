@@ -56,7 +56,7 @@ function EditEventPage() {
   }, [eventId]);
 
   const handleUpdate = async (values: EventFormValues) => {
-    const { error } = await getSupabaseClient()
+    const { data, error } = await getSupabaseClient()
       .from("events")
       .update({
         title: values.title,
@@ -74,11 +74,13 @@ function EditEventPage() {
         max_team_size: values.registration_type === "team" ? values.max_team_size : 1,
         rules: values.rules || null,
       })
-      .eq("id", eventId);
+      .eq("id", eventId)
+      .select("id")
+      .maybeSingle();
 
-    if (error) {
-      toast.error(error.message);
-      throw error;
+    if (error || !data) {
+      toast.error(error?.message ?? "No event was updated.");
+      return;
     }
 
     toast.success("Event updated.");

@@ -28,9 +28,9 @@ function AdminLayout() {
       to: "/dashboard/admin/organizers",
       active: pathname.startsWith("/dashboard/admin/organizers"),
     },
-    { label: "Participants", icon: UserCheck },
-    { label: "Analytics", icon: BarChart3 },
-    { label: "Settings", icon: Settings },
+    { label: "Participants", icon: Users, to: "/dashboard/admin/participants" },
+    { label: "Analytics", icon: BarChart3, to: "/dashboard/admin/analytics" },
+    { label: "Settings", icon: Settings, to: "/dashboard/admin/settings" },
   ];
 
   return (

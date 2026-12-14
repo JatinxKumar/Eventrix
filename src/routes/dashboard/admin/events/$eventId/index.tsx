@@ -1,3 +1,4 @@
+import { EvaluationEvent } from "../../../../../components/EvaluationEvent";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -75,7 +76,9 @@ function AdminEventDetailsPage() {
       supabase.from("events").select("*").eq("id", eventId).single(),
       supabase
         .from("event_staff")
-        .select("id, user_id, staff_role, assigned_at, profiles(full_name, email)")
+        .select(
+          "id, user_id, staff_role, assigned_at, profiles!event_staff_user_id_fkey(full_name, email)",
+        )
         .eq("event_id", eventId),
       supabase.from("profiles").select("id, full_name, email").eq("role", "organizer"),
       supabase
@@ -88,6 +91,9 @@ function AdminEventDetailsPage() {
       toast.error(evRes.error.message);
     } else {
       setEvent(evRes.data as EventDetail);
+    }
+    for (const result of [staffRes, orgRes, regRes]) {
+      if (result.error) toast.error(result.error.message);
     }
     setStaff((staffRes.data as unknown as StaffMember[]) ?? []);
     setOrganizers(orgRes.data ?? []);
@@ -119,26 +125,26 @@ function AdminEventDetailsPage() {
   const handleAssignSelected = async () => {
     if (!user || selectedOrgIds.length === 0) return;
     setAssigning(true);
-    const rows = selectedOrgIds.map((uid, idx) => ({
-      event_id: eventId,
-      user_id: uid,
-      staff_role: assignRole === "lead_organizer" && idx === 0 ? "lead_organizer" : "organizer",
-      assigned_by: user.id,
-    }));
-
-    const { error } = await getSupabaseClient().from("event_staff").insert(rows);
+    const { error } = await getSupabaseClient().rpc("assign_event_staff", {
+      p_event_id: eventId,
+      p_user_ids: selectedOrgIds,
+      p_lead_user_id: assignRole === "lead_organizer" ? selectedOrgIds[0] : null,
+    });
     if (error) {
       toast.error(error.message);
     } else {
-      toast.success(`Assigned ${rows.length} organizer(s) to this event.`);
+      toast.success(`Assigned ${selectedOrgIds.length} organizer(s) to this event.`);
       setSelectedOrgIds([]);
       loadData();
     }
     setAssigning(false);
   };
 
-  const handleRemoveStaff = async (staffId: string) => {
-    const { error } = await getSupabaseClient().from("event_staff").delete().eq("id", staffId);
+  const handleRemoveStaff = async (userId: string) => {
+    const { error } = await getSupabaseClient().rpc("remove_event_staff", {
+      p_event_id: eventId,
+      p_user_id: userId,
+    });
     if (error) toast.error(error.message);
     else {
       toast.success("Organizer removed from event.");
@@ -146,11 +152,11 @@ function AdminEventDetailsPage() {
     }
   };
 
-  const handleMakeLead = async (staffId: string) => {
-    const { error } = await getSupabaseClient()
-      .from("event_staff")
-      .update({ staff_role: "lead_organizer" })
-      .eq("id", staffId);
+  const handleMakeLead = async (userId: string) => {
+    const { error } = await getSupabaseClient().rpc("set_event_lead", {
+      p_event_id: eventId,
+      p_user_id: userId,
+    });
     if (error) toast.error(error.message);
     else {
       toast.success("Updated to Lead Organizer.");
@@ -174,6 +180,25 @@ function AdminEventDetailsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      {(event.status === "published" || event.status === "ongoing") && (
+        <button
+          className="rounded bg-violet-700 px-4 py-2 text-white"
+          disabled={assigning}
+          onClick={async () => {
+            setAssigning(true);
+            const { error } = await getSupabaseClient().rpc("transition_event_status", {
+              p_event_id: eventId,
+              p_new_status: event.status === "published" ? "ongoing" : "completed",
+            });
+            if (error) toast.error(error.message);
+            else await loadData();
+            setAssigning(false);
+          }}
+        >
+          {event.status === "published" ? "Start event" : "Complete event"}
+        </button>
+      )}
+      <EvaluationEvent eventId={eventId} mode="all" />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to="/dashboard/admin/events"
@@ -197,10 +222,10 @@ function AdminEventDetailsPage() {
               disabled={assigning}
               onClick={async () => {
                 setAssigning(true);
-                const { error } = await getSupabaseClient()
-                  .from("events")
-                  .update({ status: "published" })
-                  .eq("id", event.id);
+                const { error } = await getSupabaseClient().rpc("transition_event_status", {
+                  p_event_id: event.id,
+                  p_new_status: "published",
+                });
                 if (error) toast.error(error.message);
                 else toast.success("Event published successfully");
                 await loadData();
@@ -312,7 +337,7 @@ function AdminEventDetailsPage() {
                     {member.staff_role !== "lead_organizer" && (
                       <button
                         type="button"
-                        onClick={() => handleMakeLead(member.id)}
+                        onClick={() => handleMakeLead(member.user_id)}
                         title="Make Lead Organizer"
                         className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50"
                       >
@@ -321,7 +346,7 @@ function AdminEventDetailsPage() {
                     )}
                     <button
                       type="button"
-                      onClick={() => handleRemoveStaff(member.id)}
+                      onClick={() => handleRemoveStaff(member.user_id)}
                       title="Remove assignment"
                       className="rounded-lg p-1.5 text-red-600 hover:bg-red-50"
                     >

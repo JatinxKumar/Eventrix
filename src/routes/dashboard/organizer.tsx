@@ -22,10 +22,6 @@ function OrganizerLayout() {
       to: "/dashboard/organizer/events",
       active: pathname.startsWith("/dashboard/organizer/events"),
     },
-    { label: "Registrations", icon: ClipboardList },
-    { label: "Attendance", icon: QrCode },
-    { label: "Rounds & Results", icon: Trophy },
-    { label: "Certificates", icon: Award },
   ];
 
   return (

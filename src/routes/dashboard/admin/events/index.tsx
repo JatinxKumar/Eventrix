@@ -84,21 +84,17 @@ function AdminEventsListPage() {
     const { type, event } = confirmAction;
 
     if (type === "cancel") {
-      const { error } = await supabase
-        .from("events")
-        .update({ status: "cancelled" })
-        .eq("id", event.id);
+      const { error } = await supabase.rpc("transition_event_status", {
+        p_event_id: event.id,
+        p_new_status: "cancelled",
+      });
       if (error) toast.error(error.message);
       else {
         toast.success(`"${event.title}" has been cancelled.`);
         fetchEvents();
       }
     } else {
-      const { error } = await supabase
-        .from("events")
-        .delete()
-        .eq("id", event.id)
-        .eq("status", "draft");
+      const { error } = await supabase.rpc("delete_empty_event_draft", { p_event_id: event.id });
       if (error) toast.error(error.message);
       else {
         toast.success(`Draft "${event.title}" deleted.`);

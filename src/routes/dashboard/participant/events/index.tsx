@@ -33,7 +33,6 @@ interface PublicEvent {
 
 const categories = ["All", "Hackathon", "Workshop", "Competition", "Seminar", "Cultural"];
 
-
 function ParticipantEventsExplorePage() {
   const { user } = useAuth();
   const [events, setEvents] = useState<PublicEvent[]>([]);
@@ -41,6 +40,7 @@ function ParticipantEventsExplorePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [fromDate, setFromDate] = useState("");
 
   const loadEvents = useCallback(async () => {
     if (!user || !isSupabaseConfigured) {
@@ -73,8 +73,8 @@ function ParticipantEventsExplorePage() {
   useEffect(() => {
     loadEvents();
     const handleFocus = () => loadEvents();
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
   }, [loadEvents]);
 
   const filtered = useMemo(() => {
@@ -83,9 +83,10 @@ function ParticipantEventsExplorePage() {
         ev.title.toLowerCase().includes(search.toLowerCase()) ||
         (ev.venue?.toLowerCase() ?? "").toLowerCase().includes(search.toLowerCase());
       const matchCat = category === "All" || ev.category === category;
-      return matchSearch && matchCat;
+      const matchDate = !fromDate || new Date(ev.start_date) >= new Date(`${fromDate}T00:00:00`);
+      return matchSearch && matchCat && matchDate;
     });
-  }, [events, search, category]);
+  }, [events, search, category, fromDate]);
 
   if (loading) {
     return (
@@ -172,6 +173,13 @@ function ParticipantEventsExplorePage() {
               </option>
             ))}
           </select>
+          <input
+            type="date"
+            aria-label="Events starting on or after"
+            value={fromDate}
+            onChange={(event) => setFromDate(event.target.value)}
+            className="rounded-xl border border-zinc-200 bg-[#FAF8F4] px-3 py-2 text-sm"
+          />
         </div>
       </div>
 
@@ -220,14 +228,16 @@ function ParticipantEventsExplorePage() {
                   </p>
                 )}
                 <div className="mt-6 border-t border-[#14141B]/10 pt-4">
-                  <Link
-                    to={`/events/${ev.slug}`}
-                    params={{ slug: ev.slug }}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#7C3AED] hover:underline"
-                  >
-                    View Event
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  {ev.slug && (
+                    <Link
+                      to="/events/$slug"
+                      params={{ slug: ev.slug }}
+                      className="inline-flex items-center gap-2 text-sm font-bold text-[#7C3AED] hover:underline"
+                    >
+                      View Event
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </article>
